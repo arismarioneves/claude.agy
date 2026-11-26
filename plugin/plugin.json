@@ -1,0 +1,12 @@
+{
+  "name": "claude-code",
+  "displayName": "Claude Code",
+  "version": "0.0.0",
+  "description": "Claude Code (via Claude Agent SDK) dentro do Antigravity: chat com seletor de modelo no painel lateral e delegação de tarefas pelo agente, usando o login local do Claude.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Abra o Claude Code no painel lateral",
+    "Delegue ao Claude Code a revisão do arquivo aberto",
+    "Peça ao Claude Code (sonnet) para escrever testes para este módulo"
+  ]
+}
