@@ -4,17 +4,29 @@
 
 Versão Windows: um `install.bat` instala e atualiza; rodar de novo é a atualização.
 
+<p align="center">
+  <img src="docs/antigravity.png" alt="Antigravity com o plugin Claude Code na barra lateral" width="73%">
+  <img src="docs/chat.png" alt="Painel do Claude Code: chamadas de ferramenta, diff e pedido de permissão" width="25%">
+</p>
+
+> **Nota:** o Antigravity da imagem foi personalizado com o [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) (tema, fundo e pets). Sem ele, o Antigravity e o painel usam o tema padrão; o painel do Claude Code acompanha as cores do host.
+
 ## Sumário
 
-- [Requisitos](#requisitos)
-- [Instalação em um computador novo](#instalação-em-um-computador-novo)
-- [Atualização](#atualização)
-- [Desinstalação](#desinstalação)
-- [Como usar](#como-usar)
-- [Onde ficam os arquivos](#onde-ficam-os-arquivos)
-- [Diagnóstico e solução de problemas](#diagnóstico-e-solução-de-problemas)
-- [Desenvolvimento](#desenvolvimento)
-- [Limitações e política de uso](#limitações-e-política-de-uso)
+- [claude.agy](#claudeagy)
+  - [Sumário](#sumário)
+  - [Requisitos](#requisitos)
+  - [Instalação em um computador novo](#instalação-em-um-computador-novo)
+  - [Atualização](#atualização)
+  - [Desinstalação](#desinstalação)
+  - [Como usar](#como-usar)
+    - [Painel de chat](#painel-de-chat)
+    - [Modos de permissão](#modos-de-permissão)
+    - [Delegação pelo agente do Antigravity](#delegação-pelo-agente-do-antigravity)
+  - [Onde ficam os arquivos](#onde-ficam-os-arquivos)
+  - [Diagnóstico e solução de problemas](#diagnóstico-e-solução-de-problemas)
+  - [Desenvolvimento](#desenvolvimento)
+  - [Limitações e política de uso](#limitações-e-política-de-uso)
 
 ## Requisitos
 
@@ -77,23 +89,45 @@ Os dois `.bat` aceitam `--yes` (sem perguntas) e `--no-pause` (não espera tecla
 
 ### Painel de chat
 
+A interface segue o Claude Code do terminal: mensagens com `>` e `●`, cada ferramenta como `Ferramenta(argumento)` com um resumo `⎿` (linhas lidas, adições/remoções, primeira linha da saída), indicador `✻ Pensando… (12s · esc para interromper)` e pedidos de permissão com opções numeradas. Clique numa ferramenta para ver a entrada e a saída completas; clique num caminho de arquivo para abri-lo no painel lateral do Antigravity.
+
 | Controle | Função |
 | :-- | :-- |
-| Seletor de sessão / **＋** | Alterna entre sessões abertas e cria uma nova |
-| **🕘** | Retoma uma sessão salva do Claude Code para a pasta atual |
-| Modelo | `Padrão`, `Opus`, `Sonnet`, `Haiku` (a lista é atualizada com o que a sua conta oferece). Pode trocar no meio da sessão |
-| Permissão | Ver tabela abaixo |
-| Pasta | Diretório de trabalho do Claude. Padrão: workspace aberto no Antigravity |
-| Parar | Interrompe o turno atual |
-| Custo | Custo acumulado da sessão em USD (estimativa do SDK) |
+| Seletor de sessão / **+** | Alterna entre sessões abertas e começa uma conversa nova |
+| **⟲** | Retoma uma sessão salva do Claude Code para a pasta atual |
+| **×** | Encerra a sessão |
+| Barra inferior: modo | Modo de permissão (ver tabela abaixo). **Shift+Tab** alterna entre perguntar, aceitar edições e modo plano |
+| Barra inferior: modelo | `Padrão`, `Opus`, `Sonnet`, `Haiku` e os demais que a sua conta oferece, ou um ID completo. Pode trocar no meio da sessão |
+| Barra inferior: pasta | Diretório de trabalho do Claude. Padrão: workspace aberto no Antigravity |
+| **■** / **Esc** | Interrompe o turno atual |
 
-As respostas são renderizadas em Markdown. Edições aparecem como diff, e clicar no nome de um arquivo o abre no painel lateral do Antigravity.
+Atalhos:
+
+| Tecla | Ação |
+| :-- | :-- |
+| Enter / Shift+Enter | Envia / quebra linha |
+| Shift+Tab | Alterna o modo de permissão |
+| Esc | Interrompe o turno, ou nega a permissão pendente |
+| 1 / 2 / 3 | Responde ao pedido de permissão (sim / sim, sem perguntar de novo / não) |
+| `/` | Abre o menu de comandos (↑/↓ e Tab para escolher) |
+
+Comandos:
+
+| Comando | Ação |
+| :-- | :-- |
+| `/clear` | Nova conversa |
+| `/resume` | Retoma uma sessão salva desta pasta |
+| `/model [id]` | Troca o modelo (sem argumento, abre o seletor) |
+| `/mode [default\|acceptEdits\|plan\|auto]` | Troca o modo de permissão |
+| `/cost` | Mostra o custo da sessão |
+| `/close` | Encerra a sessão |
+| `/help` | Lista atalhos e comandos |
 
 ### Modos de permissão
 
 | Modo | Comportamento |
 | :-- | :-- |
-| Perguntar (`default`) | Cada edição/comando pede **Aprovar/Negar** no painel, com opção de "sempre permitir" |
+| Perguntar (`default`) | Cada edição/comando pede permissão no painel: **1.** Sim · **2.** Sim, e não perguntar de novo para isto · **3.** Não |
 | Aceitar edições (`acceptEdits`) | Edições de arquivo passam direto; comandos ainda pedem aprovação |
 | Planejar (`plan`) | Só leitura: o Claude analisa e propõe um plano, sem alterar nada |
 | Automático (`auto`) | O Claude decide o que precisa de aprovação |
@@ -169,6 +203,7 @@ claude.agy/
 │   ├── install.mjs               # instala/atualiza/desinstala (chamado pelos .bat)
 │   ├── doctor.mjs                # diagnóstico
 │   ├── lib.mjs                   # caminhos e checagens compartilhados
+│   ├── preview.mjs               # preview da UI no navegador, com o servidor real
 │   └── smoke.mjs                 # teste real do SDK (gasta alguns centavos)
 └── src/
     ├── server.ts                 # servidor MCP: ferramentas, recurso da UI, configurações
@@ -183,10 +218,11 @@ claude.agy/
 | `npm run install-plugin` | Instala a partir do `dist/` atual (o que o `install.bat` faz depois do build) |
 | `npm run doctor` | Diagnóstico da instalação |
 | `npm run smoke` | Pergunta "pong" ao Haiku pelo SDK, para validar login e rede |
+| `npm run preview` | Abre a UI em `http://localhost:5199` fora do Antigravity, ligada a um servidor real (`--cwd=`, `--theme=light`, `--port=`) |
 
 Ciclo de alteração: editar `src/` → `npm run typecheck` → `install.bat --no-pause` → reiniciar o servidor no Antigravity.
 
-Para iterar só na UI sem reinstalar, aponte a variável `CLAUDE_CODE_APP_HTML` do servidor para o `dist/app.html` do repositório: reabrir o painel já carrega o HTML novo.
+Para iterar na UI sem o Antigravity: `npm run build` e `npm run preview`. O preview lê o `dist/app.html` a cada recarga, então basta rebuildar e recarregar a página. As sessões são reais e consomem a sua cota.
 
 A versão exibida (servidor MCP, app e `plugin.json`) vem do `version` do `package.json`. Registre as mudanças no [CHANGELOG](CHANGELOG.md).
 

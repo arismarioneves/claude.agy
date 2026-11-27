@@ -9,30 +9,29 @@
 <body>
 <div id="root">
   <header id="toolbar">
-    <div class="row">
-      <span class="brand" title="Claude Code via Claude Agent SDK">✳ Claude Code</span>
-      <select id="sessionSel" title="Sessões abertas"></select>
-      <button id="newBtn" class="icon" title="Nova sessão">＋</button>
-      <button id="histBtn" class="icon" title="Retomar sessão salva">🕘</button>
-      <button id="closeBtn" class="icon" title="Encerrar sessão">✕</button>
-    </div>
-    <div class="row">
-      <label>Modelo <select id="modelSel"></select></label>
-      <label>Permissões <select id="permSel"></select></label>
-      <span id="status" class="status"></span>
-    </div>
-    <div class="row">
-      <label class="grow">Pasta <input id="cwdInput" spellcheck="false" placeholder="Diretório de trabalho" /></label>
-    </div>
+    <span id="brand" class="brand"><span class="star">✻</span> Claude Code</span>
+    <select id="sessionSel" title="Sessões abertas"></select>
+    <button id="newBtn" class="icon" title="Nova conversa (/clear)">+</button>
+    <button id="histBtn" class="icon" title="Retomar sessão salva (/resume)">⟲</button>
+    <button id="closeBtn" class="icon" title="Encerrar sessão (/close)">×</button>
   </header>
   <div id="history" class="hidden"></div>
-  <main id="log"><div class="empty">Carregando…</div></main>
+  <main id="log"></main>
   <footer id="composer">
-    <textarea id="input" rows="3" placeholder="Peça algo ao Claude Code…  (Enter envia, Shift+Enter quebra linha)"></textarea>
-    <div class="actions">
-      <span id="cost" class="muted"></span>
-      <button id="stopBtn" class="secondary hidden">■ Parar</button>
-      <button id="sendBtn">Enviar</button>
+    <div id="spinner" class="hidden"><span class="glyph">✻</span> <span class="verb"></span> <span class="meta"></span></div>
+    <div id="slashMenu" class="hidden"></div>
+    <div class="box">
+      <span class="prompt">&gt;</span>
+      <textarea id="input" rows="1" spellcheck="false" placeholder="Peça algo ao Claude Code… ( / para comandos)"></textarea>
+      <button id="stopBtn" class="action stop hidden" title="Interromper (Esc)">■</button>
+      <button id="sendBtn" class="action" title="Enviar (Enter)">↑</button>
+    </div>
+    <div class="statusbar">
+      <select id="permSel" class="chip mode" title="Modo de permissão (Shift+Tab alterna)"></select>
+      <select id="modelSel" class="chip" title="Modelo (/model)"></select>
+      <input id="cwdInput" class="chip cwd" spellcheck="false" placeholder="pasta de trabalho" title="Pasta de trabalho" />
+      <span id="status" class="dim"></span>
+      <span id="cost" class="dim"></span>
     </div>
   </footer>
 </div>
